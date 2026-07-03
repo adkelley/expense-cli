@@ -1,8 +1,10 @@
-# expense
+# expense-cli
 
-`expense` is a Swift command-line tool for turning receipt files into reviewable expense data.
-It extracts receipt metadata with local OCR/text parsing, writes CSV rows for expense reports,
-and can standardize receipt files into consistent semantic filenames.
+`expense-cli` is a Swift command-line project for turning receipt files into reviewable expense
+data. It installs and runs as `expense`.
+
+The CLI extracts receipt metadata with local OCR/text parsing, writes CSV rows for expense reports,
+and standardizes receipt files into consistent semantic filenames.
 
 The project is currently focused on a pragmatic receipt workflow:
 
@@ -45,13 +47,16 @@ swift run expense import path/to/receipt.pdf --output-csv expenses.csv
 swift run expense import path/to/receipts --output-csv expenses.csv
 ```
 
+`--output-csv` is required for normal imports. The only import mode that does not write a CSV
+is `--debug-ocr`.
+
 If the output CSV does not exist, the tool writes a header row first. If it already exists,
 new rows are appended.
 
 CSV columns:
 
 ```text
-Timestamp,Merchant,Description,Category,Currency,Amount,USD Total,Status,Receipt,Error
+Timestamp,Merchant,Description,Category,Currency,Amount,USD Total,Receipt,Status,Error
 ```
 
 Rows are sorted by detected timestamp, with undated rows placed last. A row status can be:
@@ -115,13 +120,13 @@ swift run expense standardize path/to/receipts --dry-run
 Filename format:
 
 ```text
-receipt_<categoryToken>_<vendorToken>_<YYYYMMDD>T<HHmm>.<original-extension>
+receipt_<categoryToken>_<vendorToken>_<YYYYMMDD>T<HHmm>_<hash>.<original-extension>
 ```
 
 Example:
 
 ```text
-receipt_groundTransport_Uber_20260319T0840.pdf
+receipt_groundTransport_Uber_20260319T0840_a1b2c3d4.pdf
 ```
 
 Category tokens:
@@ -136,6 +141,7 @@ Category tokens:
 | `unknown` | `unknownCategory` |
 
 Missing metadata uses placeholders such as `unknownVendor`, `unknownDate`, and `unknownTime`.
+The hash is the first eight hex characters of a SHA-256 digest of the receipt file contents.
 The original file extension is preserved.
 
 Before moving files, the command detects:
@@ -168,9 +174,10 @@ Sources/
   ExpenseOCR/    OCR extraction and receipt parsing heuristics
 Tests/
   expenseTests/  Unit tests for parsing, CSV output, Dropbox paths, inputs, and filename planning
-docs/            Working plans and implementation notes
-test-data/       Local sample receipts used during development
 ```
+
+`docs/` and `test-data/` are local-only development directories and are intentionally ignored by
+Git.
 
 ## Known Limitations
 
